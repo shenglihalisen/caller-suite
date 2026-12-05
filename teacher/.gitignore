@@ -1,0 +1,13 @@
+# Android build outputs
+android/.gradle/
+android/local.properties
+android/.idea/
+android/app/build/
+android/build/
+android/captures/
+android/*.iml
+*.apk
+
+# Web: keep mqtt.min.js (vendored for offline use)
+node_modules/
+.DS_Store

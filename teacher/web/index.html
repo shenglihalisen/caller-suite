@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>教师喊人</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1a1c1e;
+      --text-2: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok: #10b981;
+      --err: #ef4444;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(0,0,0,.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      padding: 16px; max-width: 560px; margin: 0 auto;
+    }
+    .header { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 20px; }
+    .header h1 { font-size: 22px; margin: 0; font-weight: 700; }
+    .status {
+      font-size: 12px; padding: 6px 12px; border-radius: 999px;
+      background: #fee2e2; color: var(--err); font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .status.ok { background: #d1fae5; color: var(--ok); }
+    .status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow); margin-bottom: 14px; border: 1px solid var(--border);
+    }
+    .card h2 { font-size: 15px; margin: 0 0 14px; font-weight: 700; color: var(--text); }
+    label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 6px; font-weight: 600; }
+    input[type=text], input[type=password], input[type=number], textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 15px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+      transition: border-color .15s;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 88px; line-height: 1.5; }
+    .row { display: flex; gap: 12px; align-items: flex-end; }
+    .row > * { flex: 1; }
+    .row .small { flex: 0 0 110px; }
+    .switch-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; }
+    .switch-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .switch-row label { margin: 0; font-size: 14px; color: var(--text); }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: var(--accent); color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: background .15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(.99); }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn.secondary { background: #f3f4f6; color: var(--text); font-size: 14px; padding: 12px; }
+    .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); font-size: 14px; padding: 10px; }
+    .templates { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px; background: #eff6ff; color: var(--accent);
+      font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #dbeafe;
+      user-select: none;
+    }
+    .chip:active { background: #dbeafe; }
+    .chip.add { background: #fff; border-style: dashed; }
+    .history { max-height: 200px; overflow-y: auto; }
+    .history-item {
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+      display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item .msg { flex: 1; line-height: 1.4; }
+    .history-item .time { color: var(--text-2); font-size: 11px; white-space: nowrap; }
+    .history-item .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .badge.ok { background: #d1fae5; color: #059669; }
+    .badge.wait { background: #f3f4f6; color: #9ca3af; }
+    .empty { color: var(--text-2); font-size: 13px; text-align: center; padding: 20px; }
+    .toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #1f2937; color: #fff; padding: 12px 24px; border-radius: 10px;
+      font-size: 14px; opacity: 0; transition: all .25s; pointer-events: none; z-index: 99;
+      box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    details summary {
+      cursor: pointer; font-size: 14px; font-weight: 700; color: var(--accent);
+      list-style: none; display: flex; align-items: center; gap: 6px;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::before { content: '⚙'; font-size: 16px; }
+    details[open] summary { margin-bottom: 16px; }
+    .hint { font-size: 11px; color: var(--text-2); margin-top: 6px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📢 教师喊人</h1>
+  <div class="status" id="status">未连接</div>
+</div>
+
+<!-- 发送卡片 -->
+<div class="card">
+  <h2>发送喊话</h2>
+  <textarea id="content" placeholder="输入要喊的内容，如：请张三到语文老师办公室"></textarea>
+  <div class="hint" style="margin-top:8px">选择或长按快捷模板可编辑</div>
+  <div class="templates" id="templates" style="margin-top:12px"></div>
+  <div class="switch-row">
+    <input type="checkbox" id="speech" checked>
+    <label for="speech">朗读语音</label>
+    <span style="flex:1"></span>
+    <label for="repeat" style="margin:0">次数</label>
+    <input type="number" id="repeat" value="2" min="1" max="10" style="width:70px;padding:8px">
+  </div>
+  <button class="btn" id="sendBtn" style="margin-top:16px">立即发送</button>
+</div>
+
+<!-- 历史 -->
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <h2 style="margin:0">消息记录</h2>
+    <button class="btn ghost" id="fetchBtn" style="width:auto;padding:6px 14px;font-size:12px">拉取服务器历史</button>
+  </div>
+  <div class="history" id="history"><div class="empty">暂无记录，点上方按钮拉取</div></div>
+</div>
+
+<!-- 设置 -->
+<div class="card">
+  <details id="settingsPanel">
+    <summary>MQTT 服务器设置</summary>
+
+    <label for="broker">服务器地址</label>
+    <input type="text" id="broker" placeholder="如 mqtt.example.com">
+
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label for="port">WebSocket 端口</label>
+        <input type="number" id="port" value="8084" min="1" max="65535">
+      </div>
+      <div class="small">
+        <label for="tls">加密</label>
+        <div class="switch-row" style="margin:0;height:44px">
+          <input type="checkbox" id="tls" checked>
+          <label for="tls">TLS</label>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label for="username">用户名</label>
+      <input type="text" id="username" placeholder="账号">
+    </div>
+    <div style="margin-top:12px">
+      <label for="password">密码 / 密钥</label>
+      <input type="password" id="password" placeholder="连接密钥">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label for="project">项目名</label>
+        <input type="text" id="project" placeholder="自定义项目名">
+      </div>
+      <div class="small">
+        <label for="topic">主题</label>
+        <input type="text" id="topic" value="call">
+      </div>
+    </div>
+    <div class="hint" id="topicHint" style="margin-top:8px"></div>
+
+    <button class="btn secondary" id="saveBtn" style="margin-top:16px">保存并连接</button>
+    <button class="btn ghost" id="testBtn" style="margin-top:8px">发送测试消息</button>
+
+    <div class="hint" style="margin-top:12px">
+      使用标准 MQTT over WebSocket 协议。端口 8084 对应 WSS（TLS），8083 对应 WS。
+      完整主题自动拼接为 用户名/项目名/主题，也可在下方直接手填。
+    </div>
+    <div style="margin-top:10px">
+      <label for="fullTopic">完整主题（可选，直接指定）</label>
+      <input type="text" id="fullTopic" placeholder="留空则自动拼接">
+    </div>
+  </details>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./mqtt.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const DEFAULT_TEMPLATES = [
+    '请张三到语文老师办公室',
+    '请各班班长到教务处开会',
+    '请值日生到操场集合',
+    '请同学们回教室上课'
+  ];
+  const DEFAULT_SETTINGS = {
+    broker: '', port: 8084, tls: true,
+    username: '', password: '', project: '', topic: 'call', fullTopic: ''
+  };
+
+  let settings = load('tc_settings', DEFAULT_SETTINGS);
+  let templates = load('tc_templates', DEFAULT_TEMPLATES);
+  let history = load('tc_history', []);
+  let client = null;
+
+  function load(key, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
+    catch { return fallback; }
+  }
+  function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+  function fullTopic() {
+    if (settings.fullTopic && settings.fullTopic.trim()) return settings.fullTopic.trim();
+    const u = (settings.username || '').trim();
+    const p = (settings.project || '').trim();
+    const t = (settings.topic || 'call').trim();
+    return (u && p) ? `${u}/${p}/${t}` : t;
+  }
+  function setStatus(text, ok) {
+    const s = $('status'); s.textContent = text; s.classList.toggle('ok', !!ok);
+  }
+
+  // ---- Settings UI ----
+  function fillSettings() {
+    $('broker').value = settings.broker || '';
+    $('port').value = settings.port || 8084;
+    $('tls').checked = settings.tls !== false;
+    $('username').value = settings.username || '';
+    $('password').value = settings.password || '';
+    $('project').value = settings.project || '';
+    $('topic').value = settings.topic || 'call';
+    $('fullTopic').value = settings.fullTopic || '';
+    updateTopicHint();
+  }
+  function updateTopicHint() {
+    const u = $('username').value.trim(), p = $('project').value.trim(), t = $('topic').value.trim();
+    const ft = $('fullTopic').value.trim();
+    $('topicHint').textContent = ft ? `将发布到：${ft}` :
+      (u && p ? `将发布到：${u}/${p}/${t}` : `将发布到：${t}（填写用户名和项目名后自动拼接）`);
+  }
+  ['username','project','topic','fullTopic'].forEach(id =>
+    $(id).addEventListener('input', updateTopicHint));
+
+  $('saveBtn').onclick = () => {
+    settings = {
+      broker: $('broker').value.trim(),
+      port: parseInt($('port').value) || 8084,
+      tls: $('tls').checked,
+      username: $('username').value.trim(),
+      password: $('password').value,
+      project: $('project').value.trim(),
+      topic: $('topic').value.trim() || 'call',
+      fullTopic: $('fullTopic').value.trim()
+    };
+    save('tc_settings', settings);
+    toast('设置已保存，正在连接…');
+    connect();
+  };
+
+  // ---- MQTT ----
+  function connect() {
+    if (client) { try { client.end(true); } catch {} client = null; }
+    if (!settings.broker || !settings.username) {
+      setStatus('请先设置服务器', false); return;
+    }
+
+    // A page opened via file:// is a secure context, so the browser blocks
+    // plain ws://. Fall back to the encrypted port automatically.
+    if (location.protocol === 'file:' && !settings.tls) {
+      settings.tls = true;
+      if (settings.port === 1883) settings.port = 8084;
+      save('tc_settings', settings);
+      if (typeof toast === 'function') toast('本地打开：已自动切换到加密端口 8084');
+    }
+    const proto = settings.tls ? 'wss' : 'ws';
+    const url = `${proto}://${settings.broker}:${settings.port}/mqtt`;
+    setStatus('连接中…', false);
+    try {
+      client = mqtt.connect(url, {
+        username: settings.username,
+        password: settings.password,
+        clientId: 'tc_' + Math.random().toString(16).slice(2, 10),
+        clean: true, reconnectPeriod: 3000, connectTimeout: 10000
+      });
+      client.on('connect', () => {
+        setStatus('已连接', true);
+        // Listen for receipts from the receiving device(s).
+        client.subscribe(ackTopic(), { qos: 1 });
+      });
+      client.on('message', (topic, payload) => {
+        if (topic === ackTopic()) handleAck(payload);
+      });
+      client.on('reconnect', () => setStatus('重连中…', false));
+      client.on('offline', () => setStatus('离线', false));
+      client.on('error', e => { setStatus('连接失败', false); console.error(e); });
+    } catch (e) {
+      setStatus('连接失败', false); toast('连接失败：' + e.message);
+    }
+  }
+
+  function publish(text, speech, repeat) {
+    if (!client || !client.connected) { toast('未连接到服务器'); return false; }
+    const payload = JSON.stringify({ content: text, speech: speech, repeat: repeat });
+    client.publish(fullTopic(), payload, { qos: 1 }, err => {
+      if (err) { toast('发送失败：' + err.message); return; }
+      toast('已发送，等待接收端回执…');
+      const now = new Date();
+      history.unshift({
+        text, speech, repeat,
+        time: now.toLocaleString('zh-CN', {hour12:false}),
+        status: 'sent'
+      });
+      history = history.slice(0, 30);
+      save('tc_history', history);
+      renderHistory();
+    });
+    return true;
+  }
+
+  // ---- Receipts ----
+  function ackTopic() { return fullTopic() + '_ack'; }
+
+  function handleAck(buf) {
+    let j;
+    try { j = JSON.parse(buf.toString()); } catch { return; }
+    if (!j || !j.ack) return;
+    // Mark the most recent un-acked record with the same content.
+    const rec = history.find(h => h.text === j.content && h.status !== 'acked');
+    if (!rec) return;
+    rec.status = 'acked';
+    rec.ackedBy = j.source || '';
+    save('tc_history', history);
+    renderHistory();
+    toast('接收端已收到 ✓');
+  }
+
+  $('sendBtn').onclick = () => {
+    const text = $('content').value.trim();
+    if (!text) { toast('请输入喊话内容'); return; }
+    publish(text, $('speech').checked, parseInt($('repeat').value) || 1);
+  };
+  $('testBtn').onclick = () => {
+    publish('这是一条测试消息', false, 1);
+  };
+
+  // ---- Templates ----
+  function renderTemplates() {
+    const box = $('templates'); box.innerHTML = '';
+    templates.forEach((t, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'chip'; chip.textContent = t;
+      chip.onclick = () => { $('content').value = t; };
+      let timer;
+      chip.onpointerdown = () => {
+        timer = setTimeout(() => {
+          const edit = prompt('编辑快捷模板', t);
+          if (edit !== null) {
+            if (edit.trim()) templates[i] = edit.trim();
+            else templates.splice(i, 1);
+            save('tc_templates', templates); renderTemplates();
+          }
+        }, 600);
+      };
+      const cancel = () => clearTimeout(timer);
+      chip.onpointerup = cancel; chip.onpointerleave = cancel;
+      box.appendChild(chip);
+    });
+    const add = document.createElement('div');
+    add.className = 'chip add'; add.textContent = '+ 添加';
+    add.onclick = () => {
+      const v = prompt('新模板内容');
+      if (v && v.trim()) { templates.push(v.trim()); save('tc_templates', templates); renderTemplates(); }
+    };
+    box.appendChild(add);
+  }
+
+  // ---- History ----
+  function renderHistory() {
+    const box = $('history');
+    if (!history.length) { box.innerHTML = '<div class="empty">暂无记录，点上方按钮拉取</div>'; return; }
+    box.innerHTML = '';
+    history.forEach(h => {
+      const d = document.createElement('div'); d.className = 'history-item';
+      const src = h.server ? '<span style="color:var(--accent);font-size:10px">☁ </span>' : '';
+      let badge = '';
+      if (h.status === 'acked') {
+        const who = h.ackedBy ? ` ${escapeHtml(h.ackedBy)}` : '';
+        badge = `<div class="badge ok">✓ 已送达${who}</div>`;
+      } else if (h.status === 'sent') {
+        badge = `<div class="badge wait">○ 待回执</div>`;
+      }
+      d.innerHTML = `<div class="msg">${src}${escapeHtml(h.text)}</div>` +
+        `<div class="meta"><div class="time">${escapeHtml(h.time)}</div>${badge}</div>`;
+      box.appendChild(d);
+    });
+  }
+
+  // ---- Fetch server history (HTTP API) ----
+  $('fetchBtn').onclick = async () => {
+    if (!settings.broker || !settings.username || !settings.password) {
+      toast('请先设置服务器、账号和密码'); return;
+    }
+    const btn = $('fetchBtn'); btn.disabled = true; btn.textContent = '拉取中…';
+    try {
+      const u = new URL(`https://${settings.broker}/api/v1/getData`);
+      u.searchParams.set('user', settings.username);
+      u.searchParams.set('password', settings.password);
+      if (settings.project) u.searchParams.set('project', settings.project);
+      u.searchParams.set('topic', settings.topic || 'call');
+      u.searchParams.set('num', '30');
+
+      const resp = await fetch(u.toString(), { method: 'GET' });
+      const text = await resp.text();
+      let data;
+      try { data = JSON.parse(text); }
+      catch { throw new Error('服务器返回格式异常：' + text.slice(0, 80)); }
+
+      if (data.status !== 'success' || !Array.isArray(data.data)) {
+        throw new Error(data.message || data.status || '未知错误');
+      }
+      if (!data.data.length) { toast('服务器暂无历史消息'); return; }
+
+      // Merge: server records (newest first) + local records, dedupe by text+time.
+      const serverRecords = data.data.map(item => {
+        const v = item['值'] || {};
+        const content = typeof v === 'string' ? v : (v.content || '');
+        return {
+          text: content,
+          time: item['时间'] || '',
+          speech: !!v.speech,
+          repeat: v.repeat || 1,
+          server: true
+        };
+      }).filter(r => r.text);
+
+      const key = r => `${r.text}|${r.time}`;
+      const seen = new Set();
+      const merged = [];
+      [...serverRecords, ...history].forEach(r => {
+        const k = key(r);
+        if (!seen.has(k)) { seen.add(k); merged.push(r); }
+      });
+      merged.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+      history = merged.slice(0, 60);
+      save('tc_history', history);
+      renderHistory();
+      toast(`拉取到 ${serverRecords.length} 条记录`);
+    } catch (e) {
+      toast('拉取失败：' + e.message);
+      console.error(e);
+    } finally {
+      btn.disabled = false; btn.textContent = '拉取服务器历史';
+    }
+  };
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ---- Init ----
+  fillSettings();
+  renderTemplates();
+  renderHistory();
+  if (settings.broker && settings.username) connect();
+  else setStatus('请先设置服务器', false);
+</script>
+</body>
+</html>
