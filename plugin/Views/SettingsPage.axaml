@@ -1,0 +1,155 @@
+<ci:SettingsPageBase
+    x:Class="ClassIsland.MqttCaller.Views.SettingsPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:ci="http://classisland.tech/schemas/xaml/core"
+    xmlns:local="clr-namespace:ClassIsland.MqttCaller.Views"
+    mc:Ignorable="d"
+    d:DesignHeight="600" d:DesignWidth="800"
+    TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    Background="{DynamicResource ApplicationAccentBrush}"
+    FontFamily="{StaticResource HarmonyOsSans}"
+    TextElement.FontWeight="Regular"
+    TextElement.FontSize="14"
+    d:DataContext="{d:DesignInstance local:SettingsPage}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24" Spacing="16" MaxWidth="720">
+
+            <TextBlock Text="MQTT 喊人通知设置"
+                       FontSize="20" FontWeight="SemiBold" />
+
+            <TextBlock Text="收到 MQTT 消息后，从浮窗下方弹出通知并朗读。消息为 JSON：{ &quot;content&quot;: &quot;请张三到语文老师办公室&quot;, &quot;speech&quot;: true, &quot;repeat&quot;: 2 }，也支持纯文本。"
+                       TextWrapping="Wrap"
+                       Opacity="0.8" />
+
+            <!-- Connection -->
+            <Border Classes="card" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="连接" FontWeight="SemiBold" FontSize="16" />
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="12">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="服务器" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="BrokerBox" Text="mixio.mixly.cn" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="端口" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="PortBox" Value="1883" Minimum="1" Maximum="65535" FormatString="0" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="账号（邮箱）" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="1" x:Name="UserBox" Watermark="your@email.com" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="密钥" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="3" Grid.Column="1" x:Name="PasswordBox" PasswordChar="●" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="项目名" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="4" Grid.Column="1" x:Name="ProjectBox" Watermark="MixIO 项目名" />
+                    </Grid>
+
+                    <CheckBox x:Name="TlsCheck" Content="使用 TLS 加密连接（端口通常为 8883）" />
+                </StackPanel>
+            </Border>
+
+            <!-- Subscription -->
+            <Border Classes="card" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="订阅" FontWeight="SemiBold" FontSize="16" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <TextBlock Grid.Column="0" Text="主题" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" x:Name="TopicBox" Text="call" />
+                    </Grid>
+                    <TextBlock x:Name="FullTopicHint" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+                </StackPanel>
+            </Border>
+
+            <!-- Behaviour -->
+            <Border Classes="card" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="行为" FontWeight="SemiBold" FontSize="16" />
+                    <CheckBox x:Name="SpeechCheck" Content="允许语音朗读" IsChecked="True" />
+
+                    <Grid ColumnDefinitions="90,*,56" ColumnSpacing="10">
+                        <TextBlock Text="朗读次数" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" x:Name="RepeatSlider" Minimum="1" Maximum="10" Value="1" TickFrequency="1" IsSnapToTickEnabled="True" />
+                        <TextBlock Grid.Column="2" x:Name="RepeatValue" VerticalAlignment="Center" HorizontalAlignment="Right" Opacity="0.8" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="90,*,56" ColumnSpacing="10">
+                        <TextBlock Text="显示时长" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" x:Name="DurationSlider" Minimum="3" Maximum="180" Value="15" TickFrequency="1" IsSnapToTickEnabled="True" />
+                        <TextBlock Grid.Column="2" x:Name="DurationValue" VerticalAlignment="Center" HorizontalAlignment="Right" Opacity="0.8" />
+                    </Grid>
+
+                    <CheckBox x:Name="AckCheck" Content="收到消息后回执给发话端" IsChecked="True" />
+                    <TextBox x:Name="AckTopicBox" Watermark="回执主题（留空则自动为 主题_ack）" />
+                    <TextBlock x:Name="AckHint" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance -->
+            <Border Classes="card" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="弹窗外观" FontWeight="SemiBold" FontSize="16" />
+
+                    <!-- Live preview: dark backdrop so transparency is visible -->
+                    <Border Background="#3A3D42" CornerRadius="10" Padding="16">
+                        <Border x:Name="PreviewCard"
+                                CornerRadius="18"
+                                Padding="14"
+                                BorderThickness="1"
+                                BorderBrush="#40FFFFFF"
+                                Background="#FFFFFF">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="喊人通知" FontSize="11" Foreground="#6B7280" />
+                                <TextBlock Text="请张三到语文老师办公室"
+                                           FontSize="17" FontWeight="SemiBold" Foreground="#1A1C1E" />
+                                <Border Height="4" CornerRadius="2" Background="#2563EB" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Border>
+
+                    <Grid ColumnDefinitions="90,*,56" ColumnSpacing="10">
+                        <TextBlock Text="不透明度" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" x:Name="OpacitySlider" Minimum="0.3" Maximum="1" Value="1" TickFrequency="0.01" />
+                        <TextBlock Grid.Column="2" x:Name="OpacityValue" VerticalAlignment="Center" HorizontalAlignment="Right" Opacity="0.8" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="90,*,56" ColumnSpacing="10">
+                        <TextBlock Text="圆角" VerticalAlignment="Center" />
+                        <Slider Grid.Column="1" x:Name="CornerSlider" Minimum="0" Maximum="32" Value="18" TickFrequency="1" IsSnapToTickEnabled="True" />
+                        <TextBlock Grid.Column="2" x:Name="CornerValue" VerticalAlignment="Center" HorizontalAlignment="Right" Opacity="0.8" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Local receive archive (independent of broker-side history) -->
+            <Border Classes="card" Padding="16">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="接收记录" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="刷新" Click="RefreshLog_OnClick" />
+                    </Grid>
+                    <TextBlock x:Name="LogSummary" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
+                    <ScrollViewer MaxHeight="180">
+                        <ItemsControl x:Name="LogList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="104,*" Margin="0,3">
+                                        <TextBlock Text="{Binding Time}" FontSize="10" Opacity="0.6" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Content}" FontSize="12" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button x:Name="SaveButton" Content="保存并重连" Classes="accent" Click="SaveButton_OnClick" />
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" Opacity="0.8" Text="未连接" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>

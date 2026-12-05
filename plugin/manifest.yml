@@ -1,0 +1,10 @@
+id: classisland.mqttcaller
+name: MQTT 喊人
+description: 通过 MQTT 接收喊人通知，从 ClassIsland 浮窗下方弹出同风格窗口并朗读。支持 JSON 参数控制朗读开关与次数。
+entranceAssembly: "ClassIsland.MqttCaller.dll"
+url: https://github.com/shenglihalisen/ClassIsland.MqttCaller
+author: shenglihalisen
+version: 1.0.0.0
+apiVersion: 2.0.0.0
+icon: icon.png
+readme: README.md

@@ -1,0 +1,7 @@
+bin/
+obj/
+cipx/
+*.user
+.vs/
+.idea/
+*.suo
