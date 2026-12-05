@@ -1,0 +1,11 @@
+# build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+node_modules/
+.gradle/
+local.properties
+*.apk
+*.cipx
+.vs/
