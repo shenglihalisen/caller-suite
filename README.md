@@ -82,7 +82,7 @@ Credentials are never committed. The Android client stores settings in `SharedPr
 
 ## 许可 · License
 
-各子项目保留原有 LICENSE 文件（见对应目录）。
+本项目统一采用 GPLNC-1.0（GPL-3.0 + No-Claude），见根目录 LICENSE 与 NOTICE；各子项目保留原有版权署名。
 
 ---
 
